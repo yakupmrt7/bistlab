@@ -58,20 +58,20 @@ fi
 } > "$out/env.txt"
 
 echo "== throughput (Google Benchmark) =="
-"${pin[@]}" "$bin/bistlab_bench" \
+${pin[@]+"${pin[@]}"} "$bin/bistlab_bench" \
   --benchmark_repetitions=5 --benchmark_min_time=0.5s \
   --benchmark_out="$out/gbench.json" --benchmark_out_format=json \
   | tee "$out/gbench.console.txt"
 
 echo "== sensitivity: 10x longer measured segment (add-heavy, cancel-heavy) =="
-BISTLAB_BENCH_COMMANDS=1000000 "${pin[@]}" "$bin/bistlab_bench" \
+BISTLAB_BENCH_COMMANDS=1000000 ${pin[@]+"${pin[@]}"} "$bin/bistlab_bench" \
   --benchmark_repetitions=3 --benchmark_min_time=0.5s \
   --benchmark_filter='(add|cancel)-heavy' \
   --benchmark_out="$out/gbench_long_segment.json" --benchmark_out_format=json \
   | tee "$out/gbench_long_segment.console.txt"
 
 echo "== latency histograms =="
-"${pin[@]}" "$bin/bistlab_latency" --repeats 20 | tee "$out/latency.txt"
+${pin[@]+"${pin[@]}"} "$bin/bistlab_latency" --repeats 20 | tee "$out/latency.txt"
 
 python3 bench/summarize_orderbook.py "$out"
 echo "results written to $out"
