@@ -33,6 +33,13 @@ public:
         return l.count > 0 ? &l : nullptr;
     }
 
+    // Precondition: a level exists at `p` (the engine only asks for levels that hold an order).
+    Level& at(Price p) {
+        Level& l = levels_[slot(p)];
+        assert(l.count > 0 && "no level at this price");
+        return l;
+    }
+
     Level* find_or_create(Price p) {
         const std::size_t i = slot(p);
         Level& l = levels_[i];

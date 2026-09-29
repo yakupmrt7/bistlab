@@ -6,6 +6,7 @@
 // there are never more levels than resting orders.
 
 #include <algorithm>
+#include <cassert>
 #include <ranges>
 #include <vector>
 
@@ -25,6 +26,13 @@ public:
     Level* find(Price p) {
         const auto it = lower(p);
         return it != levels_.end() && it->price == p ? &*it : nullptr;
+    }
+
+    // Precondition: a level exists at `p` (the engine only asks for levels that hold an order).
+    Level& at(Price p) {
+        const auto it = lower(p);
+        assert(it != levels_.end() && it->price == p && "no level at this price");
+        return *it;
     }
 
     // Returned pointer is valid until the next find_or_create/erase on this store.

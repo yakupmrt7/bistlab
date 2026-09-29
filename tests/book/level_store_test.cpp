@@ -63,6 +63,16 @@ TYPED_TEST(LevelStoreTest, FindReturnsExistingAndErasedLevelsVanish) {
     EXPECT_EQ(store.best(), nullptr);
 }
 
+TYPED_TEST(LevelStoreTest, AtReturnsTheExistingLevelWithoutCreating) {
+    TypeParam store(test_config(), false);
+    create(store, P("10.00"));
+    create(store, P("10.05"));
+    EXPECT_EQ(store.at(P("10.05")).price, P("10.05"));
+    store.at(P("10.00")).total = Quantity::from_raw(7);
+    EXPECT_EQ(store.find(P("10.00"))->total.raw(), 7U);
+    EXPECT_EQ(store.best()->price, P("10.00"));
+}
+
 TYPED_TEST(LevelStoreTest, ForEachVisitsBestToWorstAndStopsEarly) {
     TypeParam asks(test_config(), false);
     for (const char* px : {"10.05", "9.99", "50.00", "10.00"})

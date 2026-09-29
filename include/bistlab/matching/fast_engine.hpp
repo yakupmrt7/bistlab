@@ -237,10 +237,10 @@ private:
     void remove_resting(std::uint32_t idx) {
         const book::OrderNode& n = pool_[idx];
         Store& own = store(n.side);
-        Level* level = own.find(n.price);
-        level->total -= n.qty;
-        unlink(*level, idx);
-        if (level->count == 0)
+        Level& level = own.at(n.price);  // invariant: a resting order's level exists
+        level.total -= n.qty;
+        unlink(level, idx);
+        if (level.count == 0)
             own.erase(n.price);
         ids_.erase(n.id);
         pool_.release(idx);
@@ -272,8 +272,7 @@ private:
         emit(sink, Event::replaced(c.ts, old.id, old.side, old.price, old.qty, c.price, c.qty));
 
         if (c.price == old.price && c.qty <= old.qty) {  // [SEM §11.3] keeps time priority
-            Level* level = store(old.side).find(old.price);
-            level->total -= old.qty - c.qty;
+            store(old.side).at(old.price).total -= old.qty - c.qty;
             pool_[idx].qty = c.qty;
             return;
         }
