@@ -101,41 +101,46 @@ range 1.00 to 100.00, which is a test configuration and not a BIST tick table.
 
 ### Caveats that apply to every number below
 
-- **Hardware**: the committed run is on the machine recorded in the Environment block. If that is
-  not a Linux x86-64 box, the numbers are for correctness-level orientation only. PLAN.md requires
-  headline numbers from a Linux x86-64 VM; re-run `bench/run_orderbook.sh` there (set
-  `INSTANCE_TYPE` and `BENCH_CPU`) and commit the results under a new directory.
+- **Hardware**: two runs are committed. The **headline run is Linux x86-64** (a GCP `c2-standard-4` VM,
+  Intel Xeon 3.1 GHz, gcc 13, pinned to one core with `taskset`); the **secondary run is an Apple M3
+  laptop** (macOS arm64, Apple clang). The exact environment of each is in the generated blocks. The Linux
+  run is a shared-host cloud VM, not bare metal: the CPU frequency governor is not visible from inside
+  the guest, hyperthread siblings share the physical core, and the very large maxima in the latency
+  table are almost certainly hypervisor/OS interference rather than engine behaviour. Absolute numbers
+  are specific to that VM type and are not a statement about any other hardware.
 - **Replay effects**: the same segment is replayed many times from the same state, and the working
   set (a few thousand orders) fits in cache, so branch predictors and caches are warm. Real feed
   input would see colder caches and less predictable branches. The "Sensitivity" table compares
   the default segment with a ten times longer one on two workloads; a ratio near 1 means the exact
   sequence is not being memorised, but the absolute numbers remain best-case for a single hot
   instrument, not a production estimate.
-- **No pinning / tuning** on macOS; CPU frequency and scheduling are whatever the OS does.
+- **Tuning**: the Linux run pins the benchmark to one core but changes no other system setting (no
+  isolated cores, no huge pages, no turbo control). The macOS run has no pinning at all.
 - **Not end-to-end**: this measures the matching engine's `process()` with a counting sink. It
   excludes parsing, networking, queues and logging, and excludes the cost of consuming events.
 
 ## Results
 
 <!-- BEGIN GENERATED RESULTS (bench/summarize_orderbook.py) -->
-_Generated from `docs/results/orderbook/darwin-arm64/` by `bench/summarize_orderbook.py`; do not edit by hand._
+_Primary tables generated from `docs/results/orderbook/linux-x86_64/` by `bench/summarize_orderbook.py`; do not edit by hand._
 
 ### Environment
 
 Raw: `env.txt`. **Not a Linux x86-64 headline run** unless the lines below say so.
 
 ```
-date_utc: 2026-09-29T11:02:54Z
-commit: 2637ef97f20ca7ae5aa21f894bebd63cab5f3112
+date_utc: 2026-09-29T13:25:22Z
+commit: 6f87e09c4dde791a4ec27805e3d0af07136688fc
 tree: clean
-uname: Darwin 24.6.0 arm64
-cpu: Apple M3
-logical_cpus: 8
-memory_bytes: 17179869184
-power: Now drawing from 'Battery Power'
-pinned_cpu: none
-compiler: Apple clang version 17.0.0 (clang-1700.6.3.2)
-cmake: cmake version 4.4.3
+uname: Linux 7.0.0-1011-gcp x86_64
+cpu: Intel(R) Xeon(R) CPU @ 3.10GHz
+logical_cpus: 4
+memory_kb: 16369292
+governor: unknown
+instance_type: gcp-c2-standard-4
+pinned_cpu: 2
+compiler: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cmake: cmake version 3.28.3
 build_flags: -O3 -g -DNDEBUG -std=c++20 (no -march=native)
 bench_commands: 100000 (default)
 bench_warmup: 30000 (default)
@@ -158,11 +163,11 @@ Raw: `gbench.json` (all repetitions and aggregates), `gbench.console.txt`. `cv` 
 
 | workload | sorted_vector | cv | ladder | cv | ladder / sorted_vector |
 |---|---:|---:|---:|---:|---:|
-| add-heavy | 38.8 | 1.2% | 46.4 | 0.2% | 1.20 |
-| cancel-heavy | 48.1 | 0.7% | 60.8 | 0.5% | 1.26 |
-| sweep-heavy | 37.5 | 2.5% | 39.8 | 1.1% | 1.06 |
-| wide-book | 29.5 | 1.2% | 37.7 | 0.3% | 1.28 |
-| **geometric mean of ratio** | | | | | **1.20** |
+| add-heavy | 14.2 | 0.1% | 16.1 | 0.1% | 1.14 |
+| cancel-heavy | 17.5 | 0.3% | 19.4 | 0.4% | 1.11 |
+| sweep-heavy | 16.9 | 0.1% | 15.9 | 0.2% | 0.94 |
+| wide-book | 10.5 | 0.2% | 15.1 | 0.2% | 1.44 |
+| **geometric mean of ratio** | | | | | **1.14** |
 
 ### Sensitivity to the length of the replayed segment (million commands/second, median)
 
@@ -170,44 +175,56 @@ Raw: `gbench_long_segment.json`. A 10x longer measured segment (1 000 000 comman
 
 | engine | workload | default segment | 10x longer segment | ratio long / default |
 |---|---|---:|---:|---:|
-| ladder | add-heavy | 46.4 | 43.0 | 0.92 |
-| ladder | cancel-heavy | 60.8 | 56.5 | 0.93 |
-| sorted_vector | add-heavy | 38.8 | 36.4 | 0.94 |
-| sorted_vector | cancel-heavy | 48.1 | 43.2 | 0.90 |
+| ladder | add-heavy | 16.1 | 16.4 | 1.02 |
+| ladder | cancel-heavy | 19.4 | 19.6 | 1.01 |
+| sorted_vector | add-heavy | 14.2 | 14.2 | 1.00 |
+| sorted_vector | cancel-heavy | 17.5 | 17.6 | 1.01 |
 
 ### Per-command latency (ns, all command types)
 
-Raw: `latency.txt`. Clock: steady_clock; back-to-back `now()` pair overhead p50 = 0 ns, smallest observable clock step = 41 ns. Values are quantised to that step and include the clock overhead; percentiles are bucket upper bounds (<= 1.6% error above 128 ns).
+Raw: `latency.txt`. Clock: steady_clock; back-to-back `now()` pair overhead p50 = 19 ns, smallest observable clock step = 20 ns. Values are quantised to that step and include the clock overhead; percentiles are bucket upper bounds (<= 1.6% error above 128 ns).
 
 | workload | engine | n | mean | p50 | p99 | p99.9 | max |
 |---|---|---:|---:|---:|---:|---:|---:|
-| add-heavy | sorted_vector | 2000000 | 25.9 | 41 | 84 | 125 | 10334 |
-| add-heavy | ladder | 2000000 | 22.5 | 41 | 83 | 125 | 9083 |
-| cancel-heavy | sorted_vector | 2000000 | 21.4 | 41 | 42 | 84 | 9167 |
-| cancel-heavy | ladder | 2000000 | 18.8 | 0 | 42 | 84 | 8958 |
-| sweep-heavy | sorted_vector | 2000000 | 25.9 | 41 | 84 | 125 | 8791 |
-| sweep-heavy | ladder | 2000000 | 24.6 | 41 | 84 | 167 | 7500 |
-| wide-book | sorted_vector | 2000000 | 32.8 | 41 | 84 | 167 | 10750 |
-| wide-book | ladder | 2000000 | 25.6 | 41 | 84 | 125 | 7208 |
+| add-heavy | sorted_vector | 2000000 | 87.1 | 77 | 201 | 319 | 48726 |
+| add-heavy | ladder | 2000000 | 83.8 | 76 | 193 | 315 | 52176 |
+| cancel-heavy | sorted_vector | 2000000 | 73.9 | 69 | 157 | 303 | 34443 |
+| cancel-heavy | ladder | 2000000 | 73.9 | 69 | 153 | 295 | 33240 |
+| sweep-heavy | sorted_vector | 2000000 | 77.9 | 71 | 189 | 311 | 49633 |
+| sweep-heavy | ladder | 2000000 | 82.7 | 74 | 205 | 327 | 52754 |
+| wide-book | sorted_vector | 2000000 | 113.0 | 101 | 259 | 415 | 42886 |
+| wide-book | ladder | 2000000 | 88.5 | 80 | 215 | 339 | 41633 |
 
 ### Mean latency per command type (ns)
 
 | workload | engine | New | Cancel | Replace |
 |---|---|---:|---:|---:|
-| add-heavy | sorted_vector | 21.1 | 24.7 | 41.2 |
-| add-heavy | ladder | 21.7 | 18.9 | 31.3 |
-| cancel-heavy | sorted_vector | 19.5 | 21.3 | 34.3 |
-| cancel-heavy | ladder | 19.7 | 16.6 | 24.3 |
-| sweep-heavy | sorted_vector | 22.4 | 29.9 | 46.3 |
-| sweep-heavy | ladder | 24.5 | 19.6 | 28.6 |
-| wide-book | sorted_vector | 26.3 | 31.3 | 53.2 |
-| wide-book | ladder | 24.4 | 21.3 | 36.4 |
+| add-heavy | sorted_vector | 79.7 | 76.6 | 126.5 |
+| add-heavy | ladder | 82.4 | 69.0 | 114.4 |
+| cancel-heavy | sorted_vector | 74.5 | 65.6 | 112.7 |
+| cancel-heavy | ladder | 79.2 | 61.4 | 104.5 |
+| sweep-heavy | sorted_vector | 71.0 | 76.8 | 124.2 |
+| sweep-heavy | ladder | 81.1 | 64.3 | 106.0 |
+| wide-book | sorted_vector | 100.0 | 103.6 | 164.9 |
+| wide-book | ladder | 87.5 | 72.4 | 119.8 |
 
 ### Decision-rule inputs (computed)
 
-- geometric mean of ladder/sorted_vector throughput ratio: 1.197
-- smallest / largest per-workload ratio: 1.062 / 1.279
-- ladder faster in 4 of 4 workloads
+- geometric mean of ladder/sorted_vector throughput ratio: 1.143
+- smallest / largest per-workload ratio: 0.940 / 1.441
+- ladder faster in 3 of 4 workloads
+
+### Secondary run: Apple M3 (Darwin 24.6.0 arm64)
+
+Raw: `darwin-arm64/` (commit `2637ef9`, tree clean, compiler Apple clang version 17.0.0 (clang-1700.6.3.2), instance/pinning: n/a / none). Clock step there: 41 ns. Full tables: `darwin-arm64/summary.md`.
+
+| workload | sorted_vector (M cmd/s) | ladder (M cmd/s) | ladder / sorted_vector |
+|---|---:|---:|---:|
+| add-heavy | 38.8 | 46.4 | 1.20 |
+| cancel-heavy | 48.1 | 60.8 | 1.26 |
+| sweep-heavy | 37.5 | 39.8 | 1.06 |
+| wide-book | 29.5 | 37.7 | 1.28 |
+| **geometric mean of ratio** | | | **1.20** |
 
 <!-- END GENERATED RESULTS -->
 
@@ -216,29 +233,42 @@ Raw: `latency.txt`. Clock: steady_clock; back-to-back `now()` pair overhead p50 
 **Chosen: design B, `LadderLevels`** (array-indexed price ladder + hierarchical bitmap), exported as
 `matching::DefaultEngine` in `fast_engine.hpp`.
 
-Applying the decision rule above to the generated "Decision-rule inputs":
+The decision rule above is applied to the **Linux x86-64 headline run**:
 
-1. No design is disqualified: the worst per-workload ratio is far from the 30% disqualification line.
-2. The ladder is faster on every workload, and the geometric mean of the throughput ratio lies well
-   outside the +-3% parity band, so the rule selects on throughput and never reaches the tail-latency
-   tie-breaker. (Repetition-to-repetition noise, the `cv` columns, is small compared to the
-   differences.)
+1. Disqualification (rule step 3): on the wide-book workload the sorted vector is just over 30% slower
+   than the ladder (its throughput is below 0.70 of the ladder's; the `ladder / sorted_vector` ratio in
+   the table is above 1/0.70). The ladder's worst case is a few percent slower than the vector (sweep-heavy).
+   So the sorted vector is disqualified and the ladder is not; exactly one design survives and is chosen.
+2. The geometric mean of the throughput ratio also lies outside the +-3% parity band in the ladder's
+   favour, so the same design would win on step 4 even without the disqualification, and the
+   tail-latency tie-breaker is never reached. Repetition-to-repetition noise (the `cv` columns) is far
+   smaller than the differences.
+
+The macOS run, kept as a secondary result, points the same way and also selects the ladder. The two
+runs agree on the overall ranking but not on every workload: on the sweep-heavy workload the ladder
+is slightly ahead on the Mac and slightly behind on the Linux VM (see the two throughput tables), so
+the per-workload ordering is hardware-dependent even though the aggregate is not. This is expected
+for a comparison between a branchy binary search and an index computation plus bitmap lookup, whose
+relative cost depends on the core (for example the ladder's index computation includes an integer
+division by the tick size).
 
 What the data does and does not say:
 
-- The ladder's advantage is largest on the wide-book workload (hundreds of price levels), which is
-  the mechanism the design predicts: the sorted vector pays a binary search and a tail shift per
-  level created or removed, the ladder pays a fixed index computation and a bitmap update. The
-  mean per-command latency table shows the same direction, mostly in Cancel and Replace.
-- The tail-latency table cannot separate the designs: the clock on this machine has a coarse step,
-  p99/p99.9 land on the same few quantised values, and the maxima are single outliers of
-  microseconds that look like OS scheduling noise rather than engine behaviour. No claim about tail
-  latency is made from it; that needs a Linux x86-64 run with a fine-grained clock (see below).
-- The sensitivity table shows the default run is somewhat optimistic relative to a longer segment
-  (ratio below 1) for both designs, and the design ranking is unchanged in that check.
-- Only these four synthetic workloads on one machine were measured. The ranking could differ on
-  other CPUs (e.g. the ladder's index computation includes an integer division by the tick size, which
-  is more expensive on some x86 cores) and on real feeds.
+- The ladder's advantage is largest on the wide-book workload (hundreds of price levels), on both
+  machines. That is the mechanism the design predicts: the sorted vector pays a binary search and a
+  tail shift per level created or removed, the ladder pays a fixed index computation and a bitmap
+  update. The mean per-command latency tables show the ladder faster on Cancel and Replace in every
+  workload on both machines, and slower on New in most Linux workloads.
+- Tail latency does **not** separate the designs. The Linux clock has a much finer step than the
+  Mac's, but per-call timings still include the clock's own overhead, p99/p99.9 differ by amounts that go
+  either way across workloads, and the maxima are single outliers of tens of microseconds on the shared
+  VM. No claim about tail latency is made; that needs bare metal or an isolated core and a
+  larger, repeated sample.
+- The sensitivity table shows the throughput of the default run is essentially unchanged with a
+  ten times longer replayed segment on the Linux run, so the default result is not an artefact of
+  replaying a short sequence (on the Mac it was somewhat optimistic).
+- Only these four synthetic workloads were measured, on one Linux VM type and one laptop. Other CPUs
+  and real feeds could rank the designs differently.
 
 Costs accepted with the ladder:
 
@@ -253,9 +283,8 @@ Costs accepted with the ladder:
 - The sorted vector remains in the tree because the benchmarks and fuzz keep comparing the two and
   because it is the simpler design should the range assumption ever be dropped.
 
-**Follow-up required before quoting any of this as a result**: run `bench/run_orderbook.sh` on the
-Linux x86-64 VM (state the instance type, pin a core) and commit the results under
-`docs/results/orderbook/linux-x86_64/`. If that run flips the decision under the same rule, change the
+**Remaining follow-up**: a run on bare metal (or a dedicated, isolated core) before making any
+tail-latency statement. If a future run flips the decision under the same rule, change the
 `DefaultEngine` alias and update this section.
 
 ## Correctness of both designs
@@ -275,5 +304,7 @@ Independent of speed, both stores are verified by:
 
 ```sh
 bench/run_orderbook.sh                      # writes docs/results/orderbook/<os>-<arch>/ and updates this file
-BENCH_CPU=2 INSTANCE_TYPE=<gcp type> bench/run_orderbook.sh   # on the Linux x86-64 VM
+BENCH_CPU=2 INSTANCE_TYPE=<gcp type> bench/run_orderbook.sh   # on a Linux x86-64 VM
+# then show the Linux run as primary and another run as secondary in this file:
+python3 bench/summarize_orderbook.py docs/results/orderbook/linux-x86_64 docs/results/orderbook/darwin-arm64
 ```

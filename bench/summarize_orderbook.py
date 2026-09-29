@@ -132,20 +132,47 @@ def build(dirpath):
     return "\n".join(md)
 
 
+def build_secondary(dirpath):
+    """Compact section for an additional run (kept for comparison, not the headline)."""
+    env = {ln.split(":", 1)[0]: ln.split(":", 1)[1].strip() for ln in read_env(dirpath / "env.txt") if ":" in ln}
+    tp = throughput(json.loads((dirpath / "gbench.json").read_text()))
+    workloads, _, clock = latency_rows(dirpath / "latency.txt")
+    names = [w["name"] for w in workloads]
+    md = [f"### Secondary run: {env.get('cpu', '?')} ({env.get('uname', '?')})\n"]
+    md.append(f"Raw: `{dirpath.name}/` (commit `{env.get('commit', '?')[:7]}`, tree {env.get('tree', '?')}, "
+              f"compiler {env.get('compiler', '?')}, instance/pinning: {env.get('instance_type', 'n/a')} / {env.get('pinned_cpu', 'none')}). "
+              f"Clock step there: {clock.get('min_step_ns')} ns. Full tables: `{dirpath.name}/summary.md`.\n")
+    md.append("| workload | sorted_vector (M cmd/s) | ladder (M cmd/s) | ladder / sorted_vector |")
+    md.append("|---|---:|---:|---:|")
+    ratios = []
+    for wl in names:
+        a, b = tp[("sorted_vector", wl)]["median"], tp[("ladder", wl)]["median"]
+        ratios.append(b / a)
+        md.append(f"| {wl} | {fmt_rate(a)} | {fmt_rate(b)} | {b / a:.2f} |")
+    geo = math.exp(sum(math.log(r) for r in ratios) / len(ratios))
+    md.append(f"| **geometric mean of ratio** | | | **{geo:.2f}** |")
+    md.append("")
+    return "\n".join(md)
+
+
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: summarize_orderbook.py <results_dir>")
+    if len(sys.argv) < 2:
+        sys.exit("usage: summarize_orderbook.py <primary_results_dir> [<secondary_results_dir> ...]")
     d = pathlib.Path(sys.argv[1])
     text = build(d)
     (d / "summary.md").write_text(text + "\n")
+    combined = text
+    for extra in sys.argv[2:]:
+        combined += "\n" + build_secondary(pathlib.Path(extra))
     if DOC.exists():
         doc = DOC.read_text()
         if BEGIN in doc and END in doc:
             head, rest = doc.split(BEGIN, 1)
             _, tail = rest.split(END, 1)
-            rel = d.resolve().relative_to(DOC.resolve().parent.parent.parent) if d.resolve().is_relative_to(DOC.resolve().parent.parent.parent) else d
-            note = f"_Generated from `{rel}/` by `bench/summarize_orderbook.py`; do not edit by hand._\n\n"
-            DOC.write_text(head + BEGIN + "\n" + note + text + "\n" + END + tail)
+            root = DOC.resolve().parent.parent.parent
+            rel = d.resolve().relative_to(root) if d.resolve().is_relative_to(root) else d
+            note = f"_Primary tables generated from `{rel}/` by `bench/summarize_orderbook.py`; do not edit by hand._\n\n"
+            DOC.write_text(head + BEGIN + "\n" + note + combined + "\n" + END + tail)
             print(f"updated {DOC}")
         else:
             print(f"markers not found in {DOC}; only summary.md written")
