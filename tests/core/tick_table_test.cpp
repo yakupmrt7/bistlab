@@ -78,8 +78,9 @@ TEST(TickTable, IndexPriceRoundTripOverWholeRange) {
         const Price p = t.price_at(i);
         ASSERT_TRUE(t.is_valid(p)) << i;
         ASSERT_EQ(t.index_of(p), i);
-        if (i > 0)
+        if (i > 0) {
             ASSERT_GT(p, prev);
+        }
         prev = p;
     }
 }

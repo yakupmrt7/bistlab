@@ -38,8 +38,9 @@ TEST(IdMap, ClearForgetsEverything) {
     for (matching::OrderId id = 1; id <= 8; ++id)
         m.insert(id, static_cast<std::uint32_t>(id));
     m.clear();
-    for (matching::OrderId id = 1; id <= 8; ++id)
+    for (matching::OrderId id = 1; id <= 8; ++id) {
         EXPECT_EQ(m.find(id), kNil);
+    }
 }
 
 // Ids that share low bits / are multiples of large powers of two stress collision chains.
@@ -76,11 +77,13 @@ TEST(IdMap, RandomChurnWithCollidingIdsMatchesUnorderedMap) {
                 ASSERT_EQ(m.find(id), model.at(id)) << "stride=" << stride;
             }
             const matching::OrderId absent = (2001 + rng.below(50)) * stride;
-            if (absent != 0)
+            if (absent != 0) {
                 ASSERT_EQ(m.find(absent), kNil);
+            }
         }
-        for (const auto& [id, value] : model)
+        for (const auto& [id, value] : model) {
             ASSERT_EQ(m.find(id), value);
+        }
     }
 }
 

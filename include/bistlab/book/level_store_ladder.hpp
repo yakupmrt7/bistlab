@@ -5,6 +5,7 @@
 // computation, and a hierarchical bitmap of non-empty slots finds the best/next level in a few
 // word operations. Memory is proportional to the price range, not to the number of orders.
 
+#include <cassert>
 #include <cstddef>
 #include <vector>
 
@@ -53,7 +54,13 @@ public:
         levels_[i] = Level{};
         occupied_.clear(i);
     }
-    void erase_best() { erase(best()->price); }
+    // Precondition: the store is non-empty. Works on the slot index directly (no null pointer).
+    void erase_best() {
+        const std::size_t i = is_bid_ ? occupied_.find_last() : occupied_.find_first();
+        assert(i != HierBitmap::npos && "erase_best on an empty store");
+        levels_[i] = Level{};
+        occupied_.clear(i);
+    }
 
     void clear() {
         for (std::size_t i = occupied_.find_first(); i != HierBitmap::npos;

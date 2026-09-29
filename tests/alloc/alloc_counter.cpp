@@ -59,7 +59,10 @@ std::uint64_t AllocationScope::deallocations() const {
 
 }  // namespace bistlab::testing
 
-// --- global replacement functions (all forms, so no allocation can bypass the counter) --------
+// --- global replacement functions --------------------------------------------------------------
+// EVERY replaceable form is defined. Sanitizer runtimes (e.g. TSan's) ship their own operator
+// new/delete in one archive member; if any form is missing here the linker pulls that member in
+// and reports multiple definitions for the rest.
 
 void* operator new(std::size_t n) {
     return checked_malloc(n);
@@ -114,6 +117,29 @@ void operator delete[](void* p, std::align_val_t) noexcept {
     note_free();
     std::free(p);
 }
+void* operator new(std::size_t n, std::align_val_t a, const std::nothrow_t&) noexcept {
+    try {
+        return checked_aligned(n, static_cast<std::size_t>(a));
+    } catch (...) {
+        return nullptr;
+    }
+}
+void* operator new[](std::size_t n, std::align_val_t a, const std::nothrow_t&) noexcept {
+    try {
+        return checked_aligned(n, static_cast<std::size_t>(a));
+    } catch (...) {
+        return nullptr;
+    }
+}
+void operator delete(void* p, std::align_val_t, const std::nothrow_t&) noexcept {
+    note_free();
+    std::free(p);
+}
+void operator delete[](void* p, std::align_val_t, const std::nothrow_t&) noexcept {
+    note_free();
+    std::free(p);
+}
+
 void operator delete(void* p, std::size_t, std::align_val_t) noexcept {
     note_free();
     std::free(p);

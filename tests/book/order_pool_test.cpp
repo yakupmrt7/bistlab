@@ -16,8 +16,9 @@ TEST(OrderPool, AllocatesEveryIndexOnceThenReuses) {
         seen.insert(pool.allocate());
     EXPECT_EQ(seen.size(), 5U);
     EXPECT_EQ(pool.size(), 5U);
-    for (const auto idx : seen)
+    for (const auto idx : seen) {
         EXPECT_LT(idx, 5U);
+    }
 
     pool.release(3);
     pool.release(1);

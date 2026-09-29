@@ -42,8 +42,9 @@ TEST(LatencyHistogram, IndexAndBoundsAreConsistent) {
         ASSERT_EQ(lo, expected_lower) << i;
         ASSERT_EQ(LatencyHistogram::index_of(lo), i);
         ASSERT_EQ(LatencyHistogram::index_of(hi), i);
-        if (lo >= 128)
+        if (lo >= 128) {
             ASSERT_LE(static_cast<double>(hi - lo) / static_cast<double>(lo), 1.0 / 64.0);
+        }
         expected_lower = hi + 1;
     }
     EXPECT_EQ(LatencyHistogram::index_of(~0ULL) < LatencyHistogram::kBuckets, true);
@@ -88,8 +89,9 @@ TEST(LatencyHistogram, MergeEqualsRecordingEverythingInOne) {
     EXPECT_EQ(a.count(), both.count());
     EXPECT_EQ(a.max(), both.max());
     EXPECT_EQ(a.min(), both.min());
-    for (const double p : {50.0, 99.0, 99.9})
+    for (const double p : {50.0, 99.0, 99.9}) {
         EXPECT_EQ(a.percentile(p), both.percentile(p));
+    }
 }
 
 TEST(LatencyHistogram, HandlesVeryLargeValues) {
