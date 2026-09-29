@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "bistlab/matching/event_io.hpp"
+#include "bistlab/matching/fast_engine.hpp"
 #include "bistlab/matching/reference_engine.hpp"
 #include "bistlab/testing/command_generator.hpp"
 
@@ -40,7 +41,7 @@ std::vector<std::uint8_t> serialize_commands(const std::vector<Command>& command
 template <class E>
 class Determinism : public ::testing::Test {};
 
-using EngineTypes = ::testing::Types<ReferenceEngine>;
+using EngineTypes = ::testing::Types<ReferenceEngine, SortedVectorEngine, LadderEngine>;
 TYPED_TEST_SUITE(Determinism, EngineTypes);
 
 TYPED_TEST(Determinism, SameInputGivesByteIdenticalOutput) {

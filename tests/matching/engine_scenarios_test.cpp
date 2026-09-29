@@ -6,6 +6,7 @@
 
 #include <vector>
 
+#include "bistlab/matching/fast_engine.hpp"
 #include "bistlab/matching/reference_engine.hpp"
 #include "engine_test_util.hpp"
 
@@ -101,7 +102,7 @@ protected:
 using Pairs = std::vector<std::pair<OrderId, std::uint64_t>>;
 using Events = std::vector<Event>;
 
-using EngineTypes = ::testing::Types<ReferenceEngine>;
+using EngineTypes = ::testing::Types<ReferenceEngine, SortedVectorEngine, LadderEngine>;
 TYPED_TEST_SUITE(EngineScenarios, EngineTypes);
 
 // --- §2 validation ---------------------------------------------------------------------------

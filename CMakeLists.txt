@@ -30,6 +30,7 @@ include(ProjectOptions)
 find_package(Threads REQUIRED)
 
 add_subdirectory(src)
+add_subdirectory(tools)
 
 if(BISTLAB_BUILD_TESTS)
   enable_testing()
