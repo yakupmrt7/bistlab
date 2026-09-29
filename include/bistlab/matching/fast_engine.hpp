@@ -307,4 +307,7 @@ private:
 using SortedVectorEngine = FastEngine<book::SortedVectorLevels>;
 using LadderEngine = FastEngine<book::LadderLevels>;
 
+// The level store chosen in docs/design/orderbook.md (decision rule applied to committed results).
+using DefaultEngine = LadderEngine;
+
 }  // namespace bistlab::matching
