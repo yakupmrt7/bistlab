@@ -27,6 +27,8 @@ include(Sanitizers)
 include(Dependencies)
 include(ProjectOptions)
 
+find_package(Threads REQUIRED)
+
 add_subdirectory(src)
 
 if(BISTLAB_BUILD_TESTS)
@@ -39,6 +41,6 @@ if(BISTLAB_BUILD_BENCHMARKS)
 endif()
 
 if(BISTLAB_BUILD_SANITIZER_SELFTEST)
-  find_package(Threads REQUIRED)
+
   add_subdirectory(tests/sanitizer_selftest)
 endif()

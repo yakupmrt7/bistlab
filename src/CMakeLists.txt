@@ -5,3 +5,5 @@ add_library(bistlab STATIC
   event_io.cpp)
 bistlab_configure_target(bistlab)
 target_include_directories(bistlab PUBLIC "${PROJECT_SOURCE_DIR}/include")
+
+add_subdirectory(testing)

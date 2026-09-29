@@ -6,8 +6,10 @@ add_executable(bistlab_tests
   core/quantity_test.cpp
   core/tick_table_test.cpp
   core/timestamp_test.cpp
-  matching/engine_scenarios_test.cpp)
+  matching/engine_scenarios_test.cpp
+  matching/determinism_test.cpp
+  fuzz/fuzz_test.cpp)
 bistlab_configure_target(bistlab_tests)
-target_link_libraries(bistlab_tests PRIVATE bistlab GTest::gtest_main)
+target_link_libraries(bistlab_tests PRIVATE bistlab_testing GTest::gtest_main Threads::Threads)
 
 gtest_discover_tests(bistlab_tests DISCOVERY_MODE PRE_TEST)
