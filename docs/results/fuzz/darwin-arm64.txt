@@ -1,0 +1,12 @@
+date_utc: 2026-09-29T11:27:23Z
+commit: b2573c400a261b73c92202ecfc6380622ba4d588
+tree: clean
+uname: Darwin 24.6.0 arm64
+compiler: Apple clang version 17.0.0 (clang-1700.6.3.2)
+command: build/release/tools/fuzz_engine --seeds 16 --commands 250000
+----
+fuzz_engine: 224 tasks (profiles x seeds x engines), 250000 commands each, 8 threads
+engine sorted_vector: commands=28000000 events=36946859 trades=4566406 -- all identical to reference
+engine ladder: commands=28000000 events=36946859 trades=4566406 -- all identical to reference
+wall time: 13.5333 s
+RESULT: PASS
