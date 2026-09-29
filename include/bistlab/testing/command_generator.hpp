@@ -26,11 +26,14 @@ struct GeneratorProfile {
     unsigned participants;          // distinct participant ids (few => many self-trades)
     unsigned spread_ticks;          // how far passive orders are spread from the touch
     std::uint32_t max_open_orders;  // book capacity used for this profile
+    std::uint32_t target_depth;  // if non-zero, new Limit orders become cancels once this many rest
 };
 
-// The profiles the fuzz tests, fuzz tool and benchmarks iterate over.
+// The profiles the fuzz tests and fuzz tool iterate over.
 std::span<const GeneratorProfile> fuzz_profiles();
-// Profiles by name (nullptr if unknown).
+// Benchmark workload profiles: no invalid commands, book depth held near `target_depth`.
+std::span<const GeneratorProfile> bench_profiles();
+// Looks a profile up by name among fuzz and benchmark profiles (nullptr if unknown).
 const GeneratorProfile* find_profile(const char* name);
 
 // Book configuration used with the profiles: the three-band test tick table over [1.00, 100.00].
@@ -54,6 +57,7 @@ private:
                            bool aggressive);
     Price pick_invalid_price(Price valid);
     Quantity pick_qty();
+    unsigned stale_pct(unsigned floor) const;
     matching::OrderId pick_new_id();
     matching::OrderId pick_stale_id();
 
