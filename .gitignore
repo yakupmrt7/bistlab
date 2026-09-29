@@ -1,0 +1,16 @@
+build/
+.cache/
+compile_commands.json
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Spec PDFs: licensing unclear, downloaded manually; listed in docs/SPECS.md
+docs/specs/*
+!docs/specs/.gitkeep
+
+# Market data must never be committed (see PLAN.md section 1)
+data/
+*.itch
+*.itch.gz

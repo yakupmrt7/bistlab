@@ -1,0 +1,31 @@
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  cert-*,
+  -cert-err58-cpp,
+  clang-analyzer-*,
+  -clang-analyzer-deadcode.DeadStores,
+  concurrency-*,
+  cppcoreguidelines-avoid-goto,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-narrowing-conversions,
+  cppcoreguidelines-slicing,
+  misc-*,
+  -misc-non-private-member-variables-in-classes,
+  -misc-include-cleaner,
+  -misc-use-anonymous-namespace,
+  modernize-*,
+  -modernize-use-trailing-return-type,
+  -modernize-use-nodiscard,
+  performance-*,
+  portability-*,
+  readability-container-size-empty,
+  readability-redundant-*,
+  readability-misleading-indentation,
+  readability-non-const-parameter,
+  readability-string-compare
+# DeadStores is disabled: it flags the unused `_` in `for (auto _ : state)` benchmark loops.
+# Third-party headers (gtest/benchmark macros) are excluded; only our own tree is checked.
+HeaderFilterRegex: '.*/(include/bistlab|tests|bench|src|tools)/.*'
+FormatStyle: file

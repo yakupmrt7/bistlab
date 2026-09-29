@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: format + clang-tidy
+    runs-on: ubuntu-24.04
+    env:
+      # clang-tidy consumes the compile database; generate it with clang, not gcc.
+      CC: clang-18
+      CXX: clang++-18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-18 clang-format-18 clang-tidy-18 ninja-build cmake
+          sudo ln -sf "$(which clang-format-18)" /usr/local/bin/clang-format
+          sudo ln -sf "$(which clang-tidy-18)" /usr/local/bin/clang-tidy
+      - name: clang-format
+        run: scripts/format.sh check
+      - name: clang-tidy
+        run: scripts/tidy.sh
+
+  build-test:
+    name: ${{ matrix.preset }} / ${{ matrix.compiler }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux x86-64: every preset with both compilers.
+          - {os: ubuntu-24.04, preset: dev,     compiler: gcc}
+          - {os: ubuntu-24.04, preset: dev,     compiler: clang}
+          - {os: ubuntu-24.04, preset: release, compiler: gcc}
+          - {os: ubuntu-24.04, preset: release, compiler: clang}
+          - {os: ubuntu-24.04, preset: asan,    compiler: gcc}
+          - {os: ubuntu-24.04, preset: asan,    compiler: clang}
+          - {os: ubuntu-24.04, preset: tsan,    compiler: gcc}
+          - {os: ubuntu-24.04, preset: tsan,    compiler: clang}
+          # macOS arm64 (the dev machine): correctness only.
+          - {os: macos-latest, preset: dev,  compiler: clang}
+          - {os: macos-latest, preset: asan, compiler: clang}
+    env:
+      CMAKE_GENERATOR: Ninja
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build cmake g++-13 clang-18
+          if [ "${{ matrix.compiler }}" = gcc ]; then
+            echo "CC=gcc-13"  >> "$GITHUB_ENV"
+            echo "CXX=g++-13" >> "$GITHUB_ENV"
+          else
+            echo "CC=clang-18"   >> "$GITHUB_ENV"
+            echo "CXX=clang++-18" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install toolchain (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      # Ubuntu 24.04 kernels use high ASLR entropy, which makes ASan/TSan
+      # abort with "unexpected memory mapping". Lower it for the job.
+      - name: Work around sanitizer/ASLR incompatibility
+        if: runner.os == 'Linux' && (matrix.preset == 'asan' || matrix.preset == 'tsan')
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+
+      - name: Test
+        env:
+          # Leak detection is unsupported on macOS, so it is enabled here for Linux only.
+          ASAN_OPTIONS: ${{ runner.os == 'Linux' && 'detect_leaks=1' || '' }}
+        run: ctest --preset ${{ matrix.preset }}
+
+      # Smoke-run only: proves the benchmark binary works. Numbers from CI
+      # runners are noisy and must never be quoted as results (PLAN.md section 2).
+      - name: Benchmark smoke run
+        if: matrix.preset == 'release'
+        run: ./build/release/bench/bistlab_bench --benchmark_min_time=0.05s
