@@ -1,4 +1,11 @@
-add_executable(bistlab_bench
-  smoke_bench.cpp)
+add_library(bistlab_bench_common STATIC workload.cpp)
+bistlab_configure_target(bistlab_bench_common)
+target_link_libraries(bistlab_bench_common PUBLIC bistlab_testing)
+
+add_executable(bistlab_bench orderbook_bench.cpp)
 bistlab_configure_target(bistlab_bench)
-target_link_libraries(bistlab_bench PRIVATE benchmark::benchmark_main)
+target_link_libraries(bistlab_bench PRIVATE bistlab_bench_common benchmark::benchmark)
+
+add_executable(bistlab_latency latency_orderbook.cpp)
+bistlab_configure_target(bistlab_latency)
+target_link_libraries(bistlab_latency PRIVATE bistlab_bench_common)

@@ -1,0 +1,90 @@
+bistlab_latency: repeats=20
+clock: std::chrono::steady_clock, is_steady=1, tick period=1/1000000000 s
+clock overhead (back-to-back now() pair, ns): p50=0 p99=42 max=10333
+clock smallest observed step (ns): 41
+RESULT	clock	overhead_p50_ns	0
+RESULT	clock	min_step_ns	41
+
+workload add-heavy: warmup=30000 measured=100000 new=49510 cancel=32573 replace=17917 events=116387 trades=11873 rejects=0 | book after warmup: resting=2996 bid_levels=32 ask_levels=36 max_open_orders=4096
+RESULT	workload	add-heavy	100000	49510	32573	17917	11873	0	2996	32	36
+checksum(events)=2327740
+sorted_vector add-heavy     New      n=   990200 mean=    21.1 p50=     0 p99=     42 p99.9=      84 max=     7209  (ns)
+RESULT	sorted_vector	add-heavy	New	990200	21.1	0	42	84	7209
+sorted_vector add-heavy     Cancel   n=   651460 mean=    24.7 p50=    41 p99=     83 p99.9=      84 max=    10334  (ns)
+RESULT	sorted_vector	add-heavy	Cancel	651460	24.7	41	83	84	10334
+sorted_vector add-heavy     Replace  n=   358340 mean=    41.2 p50=    42 p99=     84 p99.9=     125 max=     7041  (ns)
+RESULT	sorted_vector	add-heavy	Replace	358340	41.2	42	84	125	7041
+sorted_vector add-heavy     All      n=  2000000 mean=    25.9 p50=    41 p99=     84 p99.9=     125 max=    10334  (ns)
+RESULT	sorted_vector	add-heavy	All	2000000	25.9	41	84	125	10334
+checksum(events)=2327740
+ladder        add-heavy     New      n=   990200 mean=    21.7 p50=    41 p99=     83 p99.9=     125 max=     8875  (ns)
+RESULT	ladder	add-heavy	New	990200	21.7	41	83	125	8875
+ladder        add-heavy     Cancel   n=   651460 mean=    18.9 p50=     0 p99=     42 p99.9=      83 max=     4083  (ns)
+RESULT	ladder	add-heavy	Cancel	651460	18.9	0	42	83	4083
+ladder        add-heavy     Replace  n=   358340 mean=    31.3 p50=    41 p99=     84 p99.9=     125 max=     9083  (ns)
+RESULT	ladder	add-heavy	Replace	358340	31.3	41	84	125	9083
+ladder        add-heavy     All      n=  2000000 mean=    22.5 p50=    41 p99=     83 p99.9=     125 max=     9083  (ns)
+RESULT	ladder	add-heavy	All	2000000	22.5	41	83	125	9083
+
+workload cancel-heavy: warmup=30000 measured=100000 new=51014 cancel=40987 replace=7999 events=109609 trades=8107 rejects=0 | book after warmup: resting=992 bid_levels=23 ask_levels=23 max_open_orders=2048
+RESULT	workload	cancel-heavy	100000	51014	40987	7999	8107	0	992	23	23
+checksum(events)=2192180
+sorted_vector cancel-heavy  New      n=  1020280 mean=    19.5 p50=     0 p99=     42 p99.9=      83 max=     7541  (ns)
+RESULT	sorted_vector	cancel-heavy	New	1020280	19.5	0	42	83	7541
+sorted_vector cancel-heavy  Cancel   n=   819740 mean=    21.3 p50=    41 p99=     42 p99.9=      83 max=     9167  (ns)
+RESULT	sorted_vector	cancel-heavy	Cancel	819740	21.3	41	42	83	9167
+sorted_vector cancel-heavy  Replace  n=   159980 mean=    34.3 p50=    42 p99=     84 p99.9=     125 max=     9000  (ns)
+RESULT	sorted_vector	cancel-heavy	Replace	159980	34.3	42	84	125	9000
+sorted_vector cancel-heavy  All      n=  2000000 mean=    21.4 p50=    41 p99=     42 p99.9=      84 max=     9167  (ns)
+RESULT	sorted_vector	cancel-heavy	All	2000000	21.4	41	42	84	9167
+checksum(events)=2192180
+ladder        cancel-heavy  New      n=  1020280 mean=    19.7 p50=     0 p99=     42 p99.9=      84 max=     8958  (ns)
+RESULT	ladder	cancel-heavy	New	1020280	19.7	0	42	84	8958
+ladder        cancel-heavy  Cancel   n=   819740 mean=    16.6 p50=     0 p99=     42 p99.9=      42 max=     7000  (ns)
+RESULT	ladder	cancel-heavy	Cancel	819740	16.6	0	42	42	7000
+ladder        cancel-heavy  Replace  n=   159980 mean=    24.3 p50=    41 p99=     83 p99.9=     125 max=      209  (ns)
+RESULT	ladder	cancel-heavy	Replace	159980	24.3	41	83	125	209
+ladder        cancel-heavy  All      n=  2000000 mean=    18.8 p50=     0 p99=     42 p99.9=      84 max=     8958  (ns)
+RESULT	ladder	cancel-heavy	All	2000000	18.8	0	42	84	8958
+
+workload sweep-heavy: warmup=30000 measured=100000 new=79719 cancel=8164 replace=12117 events=170279 trades=52892 rejects=0 | book after warmup: resting=813 bid_levels=29 ask_levels=52 max_open_orders=4096
+RESULT	workload	sweep-heavy	100000	79719	8164	12117	52892	0	813	29	52
+checksum(events)=3405580
+sorted_vector sweep-heavy   New      n=  1594380 mean=    22.4 p50=    41 p99=     83 p99.9=      84 max=     8791  (ns)
+RESULT	sorted_vector	sweep-heavy	New	1594380	22.4	41	83	84	8791
+sorted_vector sweep-heavy   Cancel   n=   163280 mean=    29.9 p50=    41 p99=     83 p99.9=     125 max=     7292  (ns)
+RESULT	sorted_vector	sweep-heavy	Cancel	163280	29.9	41	83	125	7292
+sorted_vector sweep-heavy   Replace  n=   242340 mean=    46.3 p50=    42 p99=    125 p99.9=     167 max=     7000  (ns)
+RESULT	sorted_vector	sweep-heavy	Replace	242340	46.3	42	125	167	7000
+sorted_vector sweep-heavy   All      n=  2000000 mean=    25.9 p50=    41 p99=     84 p99.9=     125 max=     8791  (ns)
+RESULT	sorted_vector	sweep-heavy	All	2000000	25.9	41	84	125	8791
+checksum(events)=3405580
+ladder        sweep-heavy   New      n=  1594380 mean=    24.5 p50=    41 p99=     84 p99.9=     167 max=     7292  (ns)
+RESULT	ladder	sweep-heavy	New	1594380	24.5	41	84	167	7292
+ladder        sweep-heavy   Cancel   n=   163280 mean=    19.6 p50=     0 p99=     42 p99.9=      42 max=     7500  (ns)
+RESULT	ladder	sweep-heavy	Cancel	163280	19.6	0	42	42	7500
+ladder        sweep-heavy   Replace  n=   242340 mean=    28.6 p50=    41 p99=     84 p99.9=     125 max=     7042  (ns)
+RESULT	ladder	sweep-heavy	Replace	242340	28.6	41	84	125	7042
+ladder        sweep-heavy   All      n=  2000000 mean=    24.6 p50=    41 p99=     84 p99.9=     167 max=     7500  (ns)
+RESULT	ladder	sweep-heavy	All	2000000	24.6	41	84	167	7500
+
+workload wide-book: warmup=30000 measured=100000 new=49588 cancel=32208 replace=18204 events=116850 trades=11382 rejects=0 | book after warmup: resting=3498 bid_levels=251 ask_levels=269 max_open_orders=4096
+RESULT	workload	wide-book	100000	49588	32208	18204	11382	0	3498	251	269
+checksum(events)=2337000
+sorted_vector wide-book     New      n=   991760 mean=    26.3 p50=    41 p99=     84 p99.9=     125 max=    10750  (ns)
+RESULT	sorted_vector	wide-book	New	991760	26.3	41	84	125	10750
+sorted_vector wide-book     Cancel   n=   644160 mean=    31.3 p50=    41 p99=     84 p99.9=     167 max=     7250  (ns)
+RESULT	sorted_vector	wide-book	Cancel	644160	31.3	41	84	167	7250
+sorted_vector wide-book     Replace  n=   364080 mean=    53.2 p50=    42 p99=    125 p99.9=     251 max=     7333  (ns)
+RESULT	sorted_vector	wide-book	Replace	364080	53.2	42	125	251	7333
+sorted_vector wide-book     All      n=  2000000 mean=    32.8 p50=    41 p99=     84 p99.9=     167 max=    10750  (ns)
+RESULT	sorted_vector	wide-book	All	2000000	32.8	41	84	167	10750
+checksum(events)=2337000
+ladder        wide-book     New      n=   991760 mean=    24.4 p50=    41 p99=     84 p99.9=     125 max=     7208  (ns)
+RESULT	ladder	wide-book	New	991760	24.4	41	84	125	7208
+ladder        wide-book     Cancel   n=   644160 mean=    21.3 p50=    41 p99=     42 p99.9=      84 max=     6750  (ns)
+RESULT	ladder	wide-book	Cancel	644160	21.3	41	42	84	6750
+ladder        wide-book     Replace  n=   364080 mean=    36.4 p50=    42 p99=     84 p99.9=     125 max=      250  (ns)
+RESULT	ladder	wide-book	Replace	364080	36.4	42	84	125	250
+ladder        wide-book     All      n=  2000000 mean=    25.6 p50=    41 p99=     84 p99.9=     125 max=     7208  (ns)
+RESULT	ladder	wide-book	All	2000000	25.6	41	84	125	7208

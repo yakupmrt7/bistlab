@@ -1,0 +1,3 @@
+# Tests dereference optionals right after asserting/EXPECTing them; the check cannot see that.
+InheritParentConfig: true
+Checks: '-bugprone-unchecked-optional-access'

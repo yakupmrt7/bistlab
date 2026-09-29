@@ -7,6 +7,7 @@ Checks: >
   clang-analyzer-*,
   -clang-analyzer-deadcode.DeadStores,
   concurrency-*,
+  -concurrency-mt-unsafe,
   cppcoreguidelines-avoid-goto,
   cppcoreguidelines-init-variables,
   cppcoreguidelines-narrowing-conversions,
@@ -25,6 +26,7 @@ Checks: >
   readability-misleading-indentation,
   readability-non-const-parameter,
   readability-string-compare
+# concurrency-mt-unsafe is disabled: it flags getenv/strtoull in tests and tools (single-threaded setup).
 # DeadStores is disabled: it flags the unused `_` in `for (auto _ : state)` benchmark loops.
 # Third-party headers (gtest/benchmark macros) are excluded; only our own tree is checked.
 HeaderFilterRegex: '.*/(include/bistlab|tests|bench|src|tools)/.*'
