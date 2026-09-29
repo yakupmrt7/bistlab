@@ -92,6 +92,11 @@ jobs:
           ASAN_OPTIONS: ${{ runner.os == 'Linux' && 'detect_leaks=1' || '' }}
         run: ctest --preset ${{ matrix.preset }}
 
+      # Larger differential fuzz (fast engines vs reference) than the unit-test defaults.
+      - name: Differential fuzz (fast vs reference)
+        if: matrix.preset == 'release'
+        run: ./build/release/tools/fuzz_engine --seeds 4 --commands 100000
+
       # Smoke-run only: proves the benchmark binaries work on a tiny workload. Numbers from CI
       # runners are noisy and must never be quoted as results (PLAN.md section 2).
       - name: Benchmark smoke run

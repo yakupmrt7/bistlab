@@ -37,9 +37,12 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev     # one
 scripts/check.sh                 # dev + release + asan (what CI does, locally)
 scripts/check.sh tsan            # any preset(s) by name
 scripts/format.sh                # clang-format in place;  scripts/format.sh check = CI mode
-scripts/tidy.sh                  # clang-tidy on our sources (needs clang-tidy on PATH)
-./build/release/bench/bistlab_bench                      # benchmarks (release preset only for real numbers)
+scripts/tidy.sh                  # clang-tidy on our sources (needs clang-tidy on PATH; CI uses 18)
+scripts/sanitizer_selftest.sh    # proves ASan/UBSan/TSan presets catch real bugs (not part of CI)
+scripts/run_fuzz.sh [seeds] [n]  # millions of fast-vs-reference commands; raw output in docs/results/fuzz/
+bench/run_orderbook.sh           # reproduces docs/design/orderbook.md (raw results in docs/results/orderbook/)
 ctest --preset dev -R <regex>    # run a subset of tests
+BISTLAB_FUZZ_SEEDS=50 BISTLAB_FUZZ_COMMANDS=100000 ctest --preset release -R EngineFuzz   # scale up fuzz tests
 ```
 
 Notes:
@@ -47,6 +50,19 @@ Notes:
 - New targets must call `bistlab_configure_target(<target>)` to get warnings, `-Werror` and clang-tidy.
 - ASan leak detection is unsupported on macOS; CI enables `detect_leaks=1` on Linux.
 - Never quote numbers from CI runners or the smoke benchmark as results.
+
+## Phase 1 layout (matching engines)
+
+- `docs/design/matching-semantics.md` is the spec; code cites it as `[SEM §x]`. Change the spec, the
+  reference engine, the fast engine and the golden digests (`tests/matching/determinism_test.cpp`) together.
+- `include/bistlab/matching/reference_engine.hpp`: slow oracle. Do not optimize it.
+- `include/bistlab/matching/fast_engine.hpp` + `include/bistlab/book/`: fast engine over a fixed pool, id map and
+  a pluggable level store; `DefaultEngine` is the store chosen in `docs/design/orderbook.md`.
+- `include/bistlab/testing/` + `src/testing/`: portable RNG, command generator, differential fuzz harness.
+- Hot path (`FastEngine::process`) must not allocate: `tests/alloc/` (separate executable that replaces
+  global `operator new`) enforces it. Keep new hot-path code allocation-free.
+- Benchmark numbers in docs come only from `bench/run_orderbook.sh` output committed next to them; never type
+  a measured number into prose. Headline runs must be on Linux x86-64 (the committed run is macOS arm64).
 
 ## Code conventions
 
