@@ -2,6 +2,8 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <stdexcept>
+#include <string>
 
 #include "bistlab/matching/fast_engine.hpp"
 
@@ -59,6 +61,14 @@ Workload make_workload(const testing::GeneratorProfile& profile, std::uint64_t w
             if (e.type == matching::EventType::Rejected)
                 ++w.stats.rejects;
         });
+    }
+
+    // Guards for the claims made about these workloads (docs/design/orderbook.md): no invalid
+    // commands, and a non-empty book to operate on.
+    if (w.stats.rejects != 0 || w.stats.resting_after_warmup == 0) {
+        throw std::runtime_error("degenerate benchmark workload '" + w.name + "': rejects=" +
+                                 std::to_string(w.stats.rejects) + " resting_after_warmup=" +
+                                 std::to_string(w.stats.resting_after_warmup));
     }
     return w;
 }

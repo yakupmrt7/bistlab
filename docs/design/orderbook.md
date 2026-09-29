@@ -55,13 +55,24 @@ the same warmed-up engine state. Configuration of each profile (weights are rela
 | workload | limit | market | ioc | fok | cancel | replace | % aggressive | big orders % | spread (ticks) | depth |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | add-heavy | 64 | 2 | 4 | 0 | 12 | 18 | 6 | 0 | 30 | 3000 |
-| cancel-heavy | 30 | 1 | 2 | 0 | 55 | 12 | 8 | 0 | 20 | 1000 |
+| cancel-heavy | 52 | 1 | 1 | 0 | 38 | 8 | 3 | 0 | 20 | 1000 |
 | sweep-heavy | 50 | 10 | 14 | 6 | 8 | 12 | 35 | 25 | 25 | 2000 |
 | wide-book | 60 | 3 | 5 | 0 | 14 | 18 | 6 | 0 | 250 | 3500 |
 
 The resulting mix, depth and level counts actually achieved are measured and listed in the
 generated "Workloads" table (e.g. sweep-heavy drains the book, so it does not reach its target
-depth). Prices are on a three-band test tick table (0.01 / 0.05 / 0.25 from 1.00 / 10.00 / 50.00),
+depth). The generator holds the book near steady depth, so the cancel share of any workload is bounded by
+roughly one per resting add (minus fills); "cancel-heavy" therefore means *relatively* more cancels
+and a shallower book, and the generated table shows by how much.
+
+_History (kept for honesty):_ the first draft of the cancel-heavy profile (cancel weight above add
+weight) drained the book to empty, so a third of its commands were rejected and it measured the
+reject path. That was caught by inspecting the generated workload table, the profile was retuned, and
+`make_workload` now refuses (throws) if a workload has any rejected command or an empty book after
+warm-up; `GeneratorProfiles.BenchProfilesHaveNoRejectsAndKeepTheBookPopulated` also guards it.
+All committed results were produced after that fix.
+
+Prices are on a three-band test tick table (0.01 / 0.05 / 0.25 from 1.00 / 10.00 / 50.00),
 range 1.00 to 100.00, which is a test configuration and not a BIST tick table.
 
 ### Measurements

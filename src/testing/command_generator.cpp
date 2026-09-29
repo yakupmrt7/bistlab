@@ -31,7 +31,7 @@ constexpr std::array<GeneratorProfile, 7> kProfiles{{
 constexpr std::array<GeneratorProfile, 4> kBenchProfiles{{
     //  name                   limit mkt ioc fok cxl rep  aggr inval maxq big  part spread  cap  depth
     {"bench-add-heavy",         64,   2,  4,  0, 12, 18,    6,   0,   20,  0,  16,   30,  4096, 3000},
-    {"bench-cancel-heavy",      30,   1,  2,  0, 55, 12,    8,   0,   20,  0,  16,   20,  2048, 1000},
+    {"bench-cancel-heavy",      52,   1,  1,  0, 38,  8,    3,   0,   20,  0,  16,   20,  2048, 1000},
     {"bench-sweep-heavy",       50,  10, 14,  6,  8, 12,   35,   0,   20, 25,  16,   25,  4096, 2000},
     {"bench-wide-book",         60,   3,  5,  0, 14, 18,    6,   0,   20,  0,  16,  250,  4096, 3500},
 }};

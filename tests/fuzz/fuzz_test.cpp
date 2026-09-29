@@ -56,6 +56,25 @@ TEST(FuzzHarness, GeneratedStreamsCoverAllEventKindsAndReasons) {
     }
 }
 
+// Benchmark profiles promise streams without invalid commands and a book that stays populated.
+// (A first draft of bench-cancel-heavy drained the book and produced 33% rejects.)
+TEST(GeneratorProfiles, BenchProfilesHaveNoRejectsAndKeepTheBookPopulated) {
+    for (const GeneratorProfile& profile : bench_profiles()) {
+        const matching::BookConfig config = fuzz_config(profile);
+        matching::ReferenceEngine ref(config);
+        CommandGenerator gen(profile, config, 3);
+        std::uint64_t rejects = 0;
+        for (int i = 0; i < 12000; ++i) {
+            ref.process(gen.next(ref), [&](const matching::Event& e) {
+                if (e.type == EventType::Rejected)
+                    ++rejects;
+            });
+        }
+        EXPECT_EQ(rejects, 0U) << profile.name;
+        EXPECT_GT(ref.resting_count(), 100U) << profile.name;
+    }
+}
+
 // Mutation tests of the harness: each injected bug must be caught.
 template <Fault F>
 void expect_fault_detected() {
