@@ -29,7 +29,7 @@ TYPED_TEST_SUITE(LevelStoreTest, StoreTypes);
 template <class T>
 T& must(T* p) {
     if (p == nullptr) {
-        std::fputs("level_store_test: unexpected nullptr\n", stderr);
+        static_cast<void>(std::fputs("level_store_test: unexpected nullptr\n", stderr));
         std::abort();
     }
     return *p;
@@ -67,7 +67,7 @@ TYPED_TEST(LevelStoreTest, BidBestIsHighestAskBestIsLowest) {
 TYPED_TEST(LevelStoreTest, FindReturnsExistingAndErasedLevelsVanish) {
     TypeParam store(test_config(), true);
     create(store, P("10.00"));
-    Level& again = must(store.find_or_create(P("10.00")));
+    const Level& again = must(store.find_or_create(P("10.00")));
     EXPECT_EQ(again.total.raw(), static_cast<std::uint64_t>(P("10.00").raw()))
         << "find_or_create must not reset an existing level";
     ASSERT_NE(store.find(P("10.00")), nullptr);
@@ -139,7 +139,7 @@ TYPED_TEST(LevelStoreTest, RandomOperationsMatchStdMap) {
             const Price p = config.ticks.price_at(lo + static_cast<std::int64_t>(rng.below(span)));
             if (rng.below(100) < 55) {
                 if (model.count(p) == 0) {
-                    Level& l = create(store, p);
+                    const Level& l = create(store, p);
                     ASSERT_EQ(l.price, p);
                     model[p] = static_cast<std::uint64_t>(p.raw());
                 }
