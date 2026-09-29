@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 
+#include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <vector>
 
@@ -22,11 +24,22 @@ class LevelStoreTest : public ::testing::Test {};
 using StoreTypes = ::testing::Types<SortedVectorLevels, LadderLevels>;
 TYPED_TEST_SUITE(LevelStoreTest, StoreTypes);
 
+// Dereferences a pointer the test expects to be non-null. The explicit abort on null both fails
+// loudly and lets gcc (-Wnull-dereference at -O3) see that the null path never continues.
+template <class T>
+T& must(T* p) {
+    if (p == nullptr) {
+        std::fputs("level_store_test: unexpected nullptr\n", stderr);
+        std::abort();
+    }
+    return *p;
+}
+
 // Marks a freshly created level as occupied (the engine does this by queueing an order).
-Level* create(auto& store, Price p) {
-    Level* l = store.find_or_create(p);
-    l->count = 1;
-    l->total = Quantity::from_raw(static_cast<std::uint64_t>(p.raw()));  // any recognisable payload
+Level& create(auto& store, Price p) {
+    Level& l = must(store.find_or_create(p));
+    l.count = 1;
+    l.total = Quantity::from_raw(static_cast<std::uint64_t>(p.raw()));  // any recognisable payload
     return l;
 }
 
@@ -43,19 +56,19 @@ TYPED_TEST(LevelStoreTest, BidBestIsHighestAskBestIsLowest) {
         create(bids, P(px));
         create(asks, P(px));
     }
-    EXPECT_EQ(bids.best()->price, P("50.00"));
-    EXPECT_EQ(asks.best()->price, P("9.99"));
+    EXPECT_EQ(must(bids.best()).price, P("50.00"));
+    EXPECT_EQ(must(asks.best()).price, P("9.99"));
     bids.erase_best();
     asks.erase_best();
-    EXPECT_EQ(bids.best()->price, P("10.05"));
-    EXPECT_EQ(asks.best()->price, P("10.00"));
+    EXPECT_EQ(must(bids.best()).price, P("10.05"));
+    EXPECT_EQ(must(asks.best()).price, P("10.00"));
 }
 
 TYPED_TEST(LevelStoreTest, FindReturnsExistingAndErasedLevelsVanish) {
     TypeParam store(test_config(), true);
     create(store, P("10.00"));
-    Level* again = store.find_or_create(P("10.00"));
-    EXPECT_EQ(again->total.raw(), static_cast<std::uint64_t>(P("10.00").raw()))
+    Level& again = must(store.find_or_create(P("10.00")));
+    EXPECT_EQ(again.total.raw(), static_cast<std::uint64_t>(P("10.00").raw()))
         << "find_or_create must not reset an existing level";
     ASSERT_NE(store.find(P("10.00")), nullptr);
     store.erase(P("10.00"));
@@ -69,8 +82,8 @@ TYPED_TEST(LevelStoreTest, AtReturnsTheExistingLevelWithoutCreating) {
     create(store, P("10.05"));
     EXPECT_EQ(store.at(P("10.05")).price, P("10.05"));
     store.at(P("10.00")).total = Quantity::from_raw(7);
-    EXPECT_EQ(store.find(P("10.00"))->total.raw(), 7U);
-    EXPECT_EQ(store.best()->price, P("10.00"));
+    EXPECT_EQ(must(store.find(P("10.00"))).total.raw(), 7U);
+    EXPECT_EQ(must(store.best()).price, P("10.00"));
 }
 
 TYPED_TEST(LevelStoreTest, ForEachVisitsBestToWorstAndStopsEarly) {
@@ -96,9 +109,9 @@ TYPED_TEST(LevelStoreTest, ExtremePricesOfTheConfiguredRange) {
     TypeParam bids(test_config(), true);
     create(bids, P("1.00"));
     create(bids, P("100.00"));
-    EXPECT_EQ(bids.best()->price, P("100.00"));
+    EXPECT_EQ(must(bids.best()).price, P("100.00"));
     bids.erase_best();
-    EXPECT_EQ(bids.best()->price, P("1.00"));
+    EXPECT_EQ(must(bids.best()).price, P("1.00"));
     bids.erase_best();
     EXPECT_EQ(bids.best(), nullptr);
 }
@@ -111,7 +124,7 @@ TYPED_TEST(LevelStoreTest, ClearEmptiesTheStore) {
     EXPECT_EQ(asks.best(), nullptr);
     EXPECT_EQ(asks.find(P("9.99")), nullptr);
     create(asks, P("10.00"));  // usable again
-    EXPECT_EQ(asks.best()->price, P("10.00"));
+    EXPECT_EQ(must(asks.best()).price, P("10.00"));
 }
 
 TYPED_TEST(LevelStoreTest, RandomOperationsMatchStdMap) {
@@ -126,8 +139,8 @@ TYPED_TEST(LevelStoreTest, RandomOperationsMatchStdMap) {
             const Price p = config.ticks.price_at(lo + static_cast<std::int64_t>(rng.below(span)));
             if (rng.below(100) < 55) {
                 if (model.count(p) == 0) {
-                    Level* l = create(store, p);
-                    ASSERT_EQ(l->price, p);
+                    Level& l = create(store, p);
+                    ASSERT_EQ(l.price, p);
                     model[p] = static_cast<std::uint64_t>(p.raw());
                 }
             } else if (model.count(p) != 0) {
@@ -139,8 +152,7 @@ TYPED_TEST(LevelStoreTest, RandomOperationsMatchStdMap) {
             if (model.empty()) {
                 ASSERT_EQ(best, nullptr);
             } else {
-                ASSERT_NE(best, nullptr);
-                ASSERT_EQ(best->price, is_bid ? model.rbegin()->first : model.begin()->first);
+                ASSERT_EQ(must(best).price, is_bid ? model.rbegin()->first : model.begin()->first);
             }
             ASSERT_EQ(store.find(p) != nullptr, model.count(p) != 0);
         }
