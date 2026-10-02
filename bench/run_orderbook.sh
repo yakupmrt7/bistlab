@@ -8,7 +8,8 @@
 #                     segment on two workloads as a sensitivity check
 #   - bistlab_latency (per-command latency histograms, 20 repetitions)
 # into results_dir (default docs/results/orderbook/<os>-<arch>) and then regenerates summary.md and
-# the results block of docs/design/orderbook.md from those raw files.
+# the results block of docs/design/orderbook.md from those raw files (this run becomes the primary
+# tables; to show a second run too, call bench/summarize_orderbook.py <primary> [<secondary>...]).
 #
 # Run it from a clean, committed tree: the recorded commit hash must identify the code measured.
 # For headline numbers use a Linux x86-64 machine; set BENCH_CPU=<n> to pin with taskset there.

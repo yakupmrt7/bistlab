@@ -1,0 +1,31 @@
+---------------------------------------------------------------------------------------------------
+Benchmark                                         Time             CPU   Iterations UserCounters...
+---------------------------------------------------------------------------------------------------
+replay/sorted_vector/add-heavy                 70.2 ms         70.2 ms           10 events_per_cmd=1.16371 items_per_second=14.2476M/s
+replay/sorted_vector/add-heavy                 70.6 ms         70.5 ms           10 events_per_cmd=1.16371 items_per_second=14.1799M/s
+replay/sorted_vector/add-heavy                 70.8 ms         70.7 ms           10 events_per_cmd=1.16371 items_per_second=14.1378M/s
+replay/sorted_vector/add-heavy_mean            70.5 ms         70.5 ms            3 events_per_cmd=1.16371 items_per_second=14.1884M/s
+replay/sorted_vector/add-heavy_median          70.6 ms         70.5 ms            3 events_per_cmd=1.16371 items_per_second=14.1799M/s
+replay/sorted_vector/add-heavy_stddev         0.283 ms        0.275 ms            3 events_per_cmd=0 items_per_second=55.4043k/s
+replay/sorted_vector/add-heavy_cv              0.40 %          0.39 %             3 events_per_cmd=0.00% items_per_second=0.39%
+replay/ladder/add-heavy                        60.9 ms         60.9 ms           11 events_per_cmd=1.16371 items_per_second=16.4091M/s
+replay/ladder/add-heavy                        61.0 ms         61.0 ms           11 events_per_cmd=1.16371 items_per_second=16.3877M/s
+replay/ladder/add-heavy                        60.8 ms         60.7 ms           11 events_per_cmd=1.16371 items_per_second=16.4627M/s
+replay/ladder/add-heavy_mean                   60.9 ms         60.9 ms            3 events_per_cmd=1.16371 items_per_second=16.4198M/s
+replay/ladder/add-heavy_median                 60.9 ms         60.9 ms            3 events_per_cmd=1.16371 items_per_second=16.4091M/s
+replay/ladder/add-heavy_stddev                0.141 ms        0.143 ms            3 events_per_cmd=0 items_per_second=38.6246k/s
+replay/ladder/add-heavy_cv                     0.23 %          0.24 %             3 events_per_cmd=0.00% items_per_second=0.24%
+replay/sorted_vector/cancel-heavy              56.9 ms         56.9 ms           12 events_per_cmd=1.09587 items_per_second=17.5879M/s
+replay/sorted_vector/cancel-heavy              56.9 ms         56.9 ms           12 events_per_cmd=1.09587 items_per_second=17.5733M/s
+replay/sorted_vector/cancel-heavy              57.1 ms         57.1 ms           12 events_per_cmd=1.09587 items_per_second=17.5165M/s
+replay/sorted_vector/cancel-heavy_mean         57.0 ms         57.0 ms            3 events_per_cmd=1.09587 items_per_second=17.5593M/s
+replay/sorted_vector/cancel-heavy_median       56.9 ms         56.9 ms            3 events_per_cmd=1.09587 items_per_second=17.5733M/s
+replay/sorted_vector/cancel-heavy_stddev      0.126 ms        0.122 ms            3 events_per_cmd=25.8096n items_per_second=37.7239k/s
+replay/sorted_vector/cancel-heavy_cv           0.22 %          0.22 %             3 events_per_cmd=0.00% items_per_second=0.21%
+replay/ladder/cancel-heavy                     51.0 ms         51.0 ms           14 events_per_cmd=1.09587 items_per_second=19.602M/s
+replay/ladder/cancel-heavy                     51.0 ms         51.0 ms           14 events_per_cmd=1.09587 items_per_second=19.5958M/s
+replay/ladder/cancel-heavy                     51.0 ms         51.0 ms           14 events_per_cmd=1.09587 items_per_second=19.6122M/s
+replay/ladder/cancel-heavy_mean                51.0 ms         51.0 ms            3 events_per_cmd=1.09587 items_per_second=19.6034M/s
+replay/ladder/cancel-heavy_median              51.0 ms         51.0 ms            3 events_per_cmd=1.09587 items_per_second=19.602M/s
+replay/ladder/cancel-heavy_stddev             0.020 ms        0.022 ms            3 events_per_cmd=25.8096n items_per_second=8.28988k/s
+replay/ladder/cancel-heavy_cv                  0.04 %          0.04 %             3 events_per_cmd=0.00% items_per_second=0.04%

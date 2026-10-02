@@ -23,7 +23,7 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev
 - **Verification**: typed scenario tests, differential fuzz of the fast engines against the reference
   (complete event logs and book state incl. queue order), byte-identical determinism tests with golden
   digests, an allocation-counting test proving no heap allocation on the hot path, and ASan/UBSan/TSan in CI.
-- **Results**: raw benchmark output is in `docs/results/orderbook/` and fuzz output in `docs/results/fuzz/`.
-  The committed benchmark run is on an Apple M3 laptop, not a Linux x86-64 machine, and the clock there is too
-  coarse for tail-latency claims; a Linux x86-64 re-run is the listed follow-up
-  (`bench/run_orderbook.sh`). No latency figures are quoted in this README on purpose.
+- **Results**: raw benchmark output is in `docs/results/orderbook/` (headline: Linux x86-64 GCP c2-standard-4 VM;
+  secondary: Apple M3) and fuzz output in `docs/results/fuzz/`. The VM is a shared-host cloud instance, not
+  bare metal, so no tail-latency claim is made; numbers live only in the generated tables of
+  [`docs/design/orderbook.md`](docs/design/orderbook.md), not in this README.

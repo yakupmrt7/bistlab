@@ -62,7 +62,7 @@ Notes:
 - Hot path (`FastEngine::process`) must not allocate: `tests/alloc/` (separate executable that replaces
   global `operator new`) enforces it. Keep new hot-path code allocation-free.
 - Benchmark numbers in docs come only from `bench/run_orderbook.sh` output committed next to them; never type
-  a measured number into prose. Headline runs must be on Linux x86-64 (the committed run is macOS arm64).
+  a measured number into prose. Headline runs must be on Linux x86-64: the primary committed run is a GCP c2-standard-4 VM (shared host, not bare metal); the macOS arm64 run is secondary.
 
 ## Code conventions
 
