@@ -27,3 +27,8 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev
   secondary: Apple M3) and fuzz output in `docs/results/fuzz/`. The VM is a shared-host cloud instance, not
   bare metal, so no tail-latency claim is made; numbers live only in the generated tables of
   [`docs/design/orderbook.md`](docs/design/orderbook.md), not in this README.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). The license covers this repository's code and docs only; it does not
+cover exchange specifications or market data, which are not included in the repo.
